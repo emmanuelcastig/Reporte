@@ -6,6 +6,7 @@ import co.com.pragma.mongo.entity.ReporteEntity;
 import co.com.pragma.mongo.helper.AdapterOperations;
 import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @Repository
@@ -21,5 +22,15 @@ public class MongoRepositoryAdapter extends AdapterOperations<Reporte, ReporteEn
     @Override
     public Mono<Void> crearReporte(Reporte reporte) {
         return repository.save(toData(reporte)).then();
+    }
+
+    @Override
+    public Flux<Reporte> obtenerBootcampConMasPersonas() {
+        return repository.findAll()
+                .map(ReporteEntity::getCantidadPersonasInscritas)
+                .collectList()
+                .map(list -> list.stream().max(Integer::compare).orElse(0))
+                .flatMapMany(max -> repository.findByCantidadPersonasInscritas(max))
+                .map(this::toEntity);
     }
 }

@@ -13,6 +13,7 @@ import static org.springframework.web.reactive.function.server.RouterFunctions.r
 public class RouterRest {
     @Bean
     public RouterFunction<ServerResponse> routerFunction(Handler handler) {
-        return route(POST("/api/v1/reporte"), handler::crearReporte);
+        return route(POST("/api/v1/reporte"), handler::crearReporte)
+                .andRoute(GET("/api/v1/reporte/bootcamp-mas-personas"), handler::obtenerBootcampConMasPersonas);
     }
 }

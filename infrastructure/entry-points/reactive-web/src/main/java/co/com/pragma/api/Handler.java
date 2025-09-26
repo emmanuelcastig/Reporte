@@ -28,4 +28,22 @@ public class Handler {
                         ServerResponse.badRequest().bodyValue(e.getMessage())
                 );
     }
+
+    public Mono<ServerResponse> obtenerBootcampConMasPersonas(ServerRequest serverRequest) {
+        log.info("Obteniendo Bootcamp(s) con más personas");
+        return reporteUseCase.obtenerBootcampConMasPersonas()
+                .map(reporteMapper::toResponse)
+                .collectList()
+                .flatMap(lista -> {
+                    if (lista.isEmpty()) {
+                        return ServerResponse.noContent().build();
+                    } else {
+                        return ServerResponse.ok().bodyValue(lista);
+                    }
+                })
+                .onErrorResume(IllegalArgumentException.class, e ->
+                        ServerResponse.badRequest().bodyValue(e.getMessage())
+                );
+    }
 }
+
